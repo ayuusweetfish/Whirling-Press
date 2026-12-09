@@ -48,7 +48,7 @@ fn hash_object<H: Hasher>(object: &Object, state: &mut H) {
       state.write_u8(3);
       // Normalize; see f32::total_cmp
       let x = value.to_bits();
-      let x = x ^ (((x as i32 >> 31) as u32) >> 1);
+      let x = x ^ (((x as i64 >> 63) as u64) >> 1);
       x.hash(state);
     }
     Object::Name(name) => {
