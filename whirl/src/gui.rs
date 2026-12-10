@@ -193,11 +193,62 @@ impl SafeTextureHandle {
     self.size
   }
 
-  fn draw(&self, painter: &egui::Painter, corners: [egui::Pos2; 4]) {
+  fn draw(&self, painter: &egui::Painter, corners: [egui::Pos2; 4], zoom: f32) {
     fn interpolate(p: [egui::Pos2; 4], x: f32, y: f32) -> egui::Pos2 {
       let p_a = p[0] + (p[1] - p[0]) * x;
       let p_b = p[3] + (p[2] - p[3]) * x;
       p_a + (p_b - p_a) * y
+    }
+    if self.patches.is_empty() {
+      // Oversized content not rasterized; fill area with hatch pattern
+      let (w, h) = self.size;
+      // Supplied range contains margin offset; cancel it
+      let margin = RENDER_TEX_MARGIN * RENDER_TEX_SCALE;
+      let (x0, y0) = ((margin / w).min(0.5), (margin / h).min(0.5));
+      let (x1, y1) = ((1.0 - margin / w).max(0.5), (1.0 - margin / h).max(0.5));
+      let corners = [
+        interpolate(corners, x0, y0), interpolate(corners, x0, y1),
+        interpolate(corners, x1, y1), interpolate(corners, x1, y0),
+      ];
+      let stroke = egui::Stroke::new(1.0, egui::Color32::from_rgba_premultiplied(128, 128, 128, 160));
+      // Border
+      for i in 0..4 {
+        painter.line_segment([corners[i], corners[(i + 1) % 4]], stroke);
+      }
+      // Pattern
+      let viewport = painter.clip_rect();
+      let mut f_min = viewport.min.x - viewport.max.y;
+      let mut f_max = viewport.max.x - viewport.min.y;
+      let f = |p: egui::Pos2| p.x - p.y;
+      for &p in &corners {
+        f_min = f_min.min(f(p));
+        f_max = f_max.max(f(p));
+      }
+      let spacing = (20. * zoom).clamp(6., 100.);
+      for i in (f_min / spacing).ceil() as i64..=(f_max / spacing).floor() as i64 {
+        let mut pts = [egui::Pos2::ZERO; 4];
+        let mut k = 0;
+        for j in 0..4 {
+          let (p, q) = (corners[j], corners[(j + 1) % 4]);
+          if (f(p) - f(q)).abs() >= 1. {
+            let s = ((i as f32 * spacing) - f(p)) / (f(q) - f(p));
+            if s >= 0. && s <= 1. {
+              pts[k] = p + (q - p) * s;
+              k += 1;
+            }
+          }
+        }
+        if k >= 2 {
+          let g = |p: egui::Pos2| p.x + p.y;
+          let (mut a, mut b) = (pts[0], pts[0]);
+          for &p in &pts[1..k] {
+            if g(p) < g(a) { a = p; }
+            if g(p) > g(b) { b = p; }
+          }
+          painter.line_segment([a, b], stroke);
+        }
+      }
+      return;
     }
     for patch in &self.patches {
       painter.add(textured_quad([
@@ -234,6 +285,14 @@ fn textured_quad(
 
 fn load_texture(ctx: &egui::Context, buf: crate::render::RgbaBuffer) -> SafeTextureHandle {
   let (w, h) = (buf.width as usize, buf.height as usize);
+
+  // Textures too large, or possibly in the future, errors
+  if buf.pixels.is_empty() {
+    return SafeTextureHandle {
+      patches: vec![],
+      size: (w as f32, h as f32),
+    };
+  }
 
   let max_patch_size = 4096usize;
   let cols = (w + max_patch_size - 1) / max_patch_size;
@@ -1079,7 +1138,7 @@ impl WhirlApp {
             doc_to_canvas(element_tex_pos(&el, tex.size(), (1., 1.))).into(),
             doc_to_canvas(element_tex_pos(&el, tex.size(), (0., 1.))).into(),
           ];
-          tex.draw(&painter, corners);
+          tex.draw(&painter, corners, self.canvas.zoom);
         }
 
         // Borders

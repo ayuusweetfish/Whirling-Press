@@ -266,11 +266,21 @@ pub(crate) struct RgbaBuffer {
   pub pixels: Vec<u8>,
 }
 
+// Upper limit of a single element's pixel count; larger patches will not be rasterized
+const MAX_RGBA_PIXELS: u64 = 1_0000_0000;
+
 pub(crate) fn to_rgba<P: AsRef<std::path::Path>>(root: P, source: &str, pixel_per_pt: f32) -> Result<RgbaBuffer, RenderError> {
   let world = SimpleWorld::new(root.as_ref(), source);
   let compiled = typst::compile::<PagedDocument>(&world);
   for w in compiled.warnings { eprintln!("{w:?}"); }
   let doc = compiled.output.map_err(|e| dispatch_errors(&world, e.to_vec()))?;
+  let size = doc.pages()[0].frame.size();
+  let width = (pixel_per_pt * size.x.to_pt() as f32).round().max(1.0) as u32;
+  let height = (pixel_per_pt * size.y.to_pt() as f32).round().max(1.0) as u32;
+  if width as u64 * height as u64 > MAX_RGBA_PIXELS {
+    // Too large; return empty buffer
+    return Ok(RgbaBuffer { width, height, pixels: Vec::new() });
+  }
   let pixmap = typst_render::render(
     &doc.pages()[0],
     &typst_render::RenderOptions {
