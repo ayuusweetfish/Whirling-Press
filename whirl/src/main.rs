@@ -662,7 +662,7 @@ pub fn version() -> String {
 }
 
 pub fn commit_date() -> String {
-  option_env!("REV_DATE").unwrap_or("2026-11").to_string()
+  option_env!("REV_DATE").unwrap_or("2026-12").to_string()
 }
 
 fn main() {
@@ -679,11 +679,9 @@ fn main() {
         Ok(_) => (),
       }
     } else {
-      // TODO: Start GUI loaded with root
       start_gui(Some(&pack_root));
     }
   } else {
-    // TODO: Start empty GUI
     start_gui(None);
   }
 }

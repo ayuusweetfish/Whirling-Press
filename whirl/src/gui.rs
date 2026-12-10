@@ -560,7 +560,7 @@ impl WhirlApp {
     egui::CentralPanel::default().show(ui, |ui| {
       ui.with_layout(Layout::top_down(Align::Center), |ui| {
         ui.add_space(ui.available_height() * 0.3);
-        ui.heading("Whirling Press 飞旋印刷厂");
+        ui.heading("Whirling Press 飞旋印刷机");
         ui.add_space(18.0);
         ui.separator();
         ui.add_space(18.0);
