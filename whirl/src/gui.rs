@@ -43,6 +43,7 @@ struct WhirlApp {
   close_confirming: bool,
   quit_after_close: bool,
   text_sel_range: Option<(usize, usize)>,
+  last_wants_keyboard: bool,
   attrs_panel_h: f32,
   attrs_panel_drag_offs: f32,
   watcher: Option<dir_watcher::DirWatcher>,
@@ -447,6 +448,7 @@ impl WhirlApp {
       close_confirming: false,
       quit_after_close: false,
       text_sel_range: None,
+      last_wants_keyboard: false,
       attrs_panel_h: 0.6,
       attrs_panel_drag_offs: 0.,
       watcher: None,
@@ -1232,6 +1234,16 @@ impl WhirlApp {
             }
           });
       });
+
+    // Popups and menus get to handle Escape before this
+    // `last_wants_keyboard` is recorded because an Escape key is handled by
+    // text input to clear its focus at this frame, resulting in double handling
+    if self.sel_element.is_some() && !self.last_wants_keyboard &&
+      !ui.ctx().egui_wants_keyboard_input() && !ui.ctx().any_popup_open() &&
+      ui.input_mut(|i| i.consume_key(egui::Modifiers::NONE, egui::Key::Escape))
+    {
+      self.sel_element = None;
+    }
   }
 
   fn show_attrs(ui: &mut egui::Ui, font_families: &[String], csv_fields: &[String], asset_files: &[String], el: &mut model::Element, el_uid: usize, zoom: f32, text_sel_range: &mut Option<(usize, usize)>) -> (bool, bool, bool) {
@@ -2114,5 +2126,6 @@ impl eframe::App for WhirlApp {
     {
       self.status_msg = None;
     }
+    self.last_wants_keyboard = ui.ctx().egui_wants_keyboard_input();
   }
 }
