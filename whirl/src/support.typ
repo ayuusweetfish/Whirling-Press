@@ -19,7 +19,7 @@
   let dx = x - if anchor.x == right { width } else if anchor.x == center { width / 2 } else { 0pt }
   let dy = y - if anchor.y == bottom { height } else if anchor.y == horizon { height / 2 } else { 0pt }
 
-  let content = [
+  let content = block(width: width, height: height)[
     #std.rotate(rotate, origin: anchor)[
       #skew(ax: skew-x, ay: skew-y, origin: anchor)[
         #std.scale(x: scale-x, y: scale-y, origin: anchor)[
