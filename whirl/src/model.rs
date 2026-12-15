@@ -1,4 +1,4 @@
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, Serializer};
 use serde_saphyr::{FlowMap, FlowSeq, Tagged};
 
 #[derive(Debug, Clone, Deserialize)]
@@ -10,7 +10,7 @@ impl Serialize for Layout {
   fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
     use serde::ser::SerializeMap;
     let mut map = serializer.serialize_map(Some(2))?;
-    map.serialize_entry("page", &FlowSeq(self.page))?;
+    map.serialize_entry("page", &FlowSeq((SerNum(self.page.0), SerNum(self.page.1))))?;
     map.serialize_entry("elements", &self.elements.iter().map(FlowMap).collect::<Vec<_>>())?;
     map.end()
   }
@@ -18,28 +18,35 @@ impl Serialize for Layout {
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Element {
+  #[serde(serialize_with = "ser_f32")]
   pub x: f32,
+  #[serde(serialize_with = "ser_f32")]
   pub y: f32,
   #[serde(default, skip_serializing_if = "is_default")]
   pub anchor: Anchor,
-  #[serde(default = "default_scale", skip_serializing_if = "is_default_scale")]
+  #[serde(default = "default_scale", skip_serializing_if = "is_default_scale", serialize_with = "ser_pair")]
   pub scale: (f32, f32),
-  #[serde(default, skip_serializing_if = "is_default")]
+  #[serde(default, skip_serializing_if = "is_default", serialize_with = "ser_f32")]
   pub rotation: f32,
-  #[serde(default, skip_serializing_if = "is_default")]
+  #[serde(default, skip_serializing_if = "is_default", serialize_with = "ser_pair")]
   pub skew: (f32, f32),
-  #[serde(default, skip_serializing_if = "is_default")]
+  #[serde(default, skip_serializing_if = "is_default", serialize_with = "ser_opt_f32")]
   pub width: Option<f32>,
-  #[serde(default, skip_serializing_if = "is_default")]
+  #[serde(default, skip_serializing_if = "is_default", serialize_with = "ser_opt_f32")]
   pub height: Option<f32>,
   pub content: Content,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize, Default, PartialEq, Copy)]
-#[serde(try_from = "(f32, f32)", into = "(f32, f32)")]
+#[derive(Debug, Clone, Deserialize, Default, PartialEq, Copy)]
+#[serde(try_from = "(f32, f32)")]
 pub struct Anchor {
   pub x: AnchorAxis,
   pub y: AnchorAxis,
+}
+impl Serialize for Anchor {
+  fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+    (SerNum(self.x.into()), SerNum(self.y.into())).serialize(serializer)
+  }
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize, Default, PartialEq, Copy)]
@@ -135,14 +142,15 @@ pub enum ImageFit {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct TextSegment {
   pub family: Vec<String>,
+  #[serde(serialize_with = "ser_f32")]
   pub size: f32,
   #[serde(default, skip_serializing_if = "is_default")]
   pub weight: Weight,
   #[serde(default, skip_serializing_if = "is_default")]
   pub italic: bool,
-  #[serde(default, skip_serializing_if = "is_default")]
+  #[serde(default, skip_serializing_if = "is_default", serialize_with = "ser_f32")]
   pub tracking: f32,
-  #[serde(default = "default_tint", skip_serializing_if = "is_default_tint")]
+  #[serde(default = "default_tint", skip_serializing_if = "is_default_tint", serialize_with = "ser_tint")]
   pub tint: FieldOrLiteral<(f32, f32, f32, f32)>,
   pub text: String,
 }
@@ -190,6 +198,29 @@ impl Into<i32> for Weight {
       Weight::ExtraBold => 800,
       Weight::Black => 900,
     }
+  }
+}
+
+// Serialize floating-point numbers, stripping ".0" for integers
+struct SerNum(f32);
+impl Serialize for SerNum {
+  fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+    if self.0.fract() == 0.0 && self.0.abs() < 9e15 {
+      serializer.serialize_i64(self.0 as i64)
+    } else {
+      serializer.serialize_f32(self.0)
+    }
+  }
+}
+fn ser_f32<S: Serializer>(v: &f32, s: S) -> Result<S::Ok, S::Error> { SerNum(*v).serialize(s) }
+fn ser_opt_f32<S: Serializer>(v: &Option<f32>, s: S) -> Result<S::Ok, S::Error> { v.map(SerNum).serialize(s) }
+fn ser_pair<S: Serializer>(v: &(f32, f32), s: S) -> Result<S::Ok, S::Error> {
+  (SerNum(v.0), SerNum(v.1)).serialize(s)
+}
+fn ser_tint<S: Serializer>(v: &FieldOrLiteral<(f32, f32, f32, f32)>, s: S) -> Result<S::Ok, S::Error> {
+  match v {
+    FieldOrLiteral::Field(f) => f.serialize(s),
+    FieldOrLiteral::Literal((a, b, c, d)) => (SerNum(*a), SerNum(*b), SerNum(*c), SerNum(*d)).serialize(s),
   }
 }
 
