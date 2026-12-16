@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 use notify::{Config, Event, EventKindMask, RecursiveMode, Watcher};
 
 use std::sync::Arc;

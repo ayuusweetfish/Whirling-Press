@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 use serde::{Deserialize, Serialize, Serializer};
 use serde_saphyr::{FlowMap, FlowSeq, Tagged};
 

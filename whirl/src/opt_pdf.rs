@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 use lopdf::{Dictionary, Document, Object, ObjectId, StringFormat};
 
 use std::collections::HashMap;

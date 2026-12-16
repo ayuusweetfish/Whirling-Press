@@ -1,4 +1,7 @@
-// Based on https://github.com/tfachmann/typst-as-library/blob/7710cc1/src/lib.rs
+// SPDX-License-Identifier: MPL-2.0
+
+// Parts based on https://github.com/tfachmann/typst-as-library/blob/7710cc1/src/lib.rs
+// Original: Apache-2.0, (C) Timo Bachmann
 
 #![cfg_attr(not(feature = "gui"), allow(dead_code, unused_imports))]
 

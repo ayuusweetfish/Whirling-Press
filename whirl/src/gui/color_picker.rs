@@ -1,5 +1,7 @@
+// SPDX-License-Identifier: MPL-2.0
+
 // Copied and edited from egui-0.36.2: egui/widgets/color_picker.rs
-// Copyright (c) 2018-2021 Emil Ernerfeldt <emil.ernerfeldt@gmail.com>
+// Original: MIT OR Apache-2.0, (C) Emil Ernerfeldt
 
 // Changes from the original: this implementation one operates entirely in sRGB space;
 // Sliders and numeric fields are all in gamma-encoded floating-point sRGB components.
