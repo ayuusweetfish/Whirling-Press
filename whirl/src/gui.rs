@@ -1352,7 +1352,7 @@ impl WhirlApp {
             }
           }));
       *value = if x > 0.0 { Some(x) } else { None };
-      (resp.changed(), resp.lost_focus())
+      (resp.changed(), resp.drag_stopped() || resp.lost_focus())
     }
     ui.horizontal(|ui| {
       let (a, b) = size_limit_editor(ui, &mut el.width);
