@@ -425,7 +425,7 @@ fn process_pack_metadata<P: AsRef<Path>>(path: P, allow_empty_yaml: bool, parse_
       let Err(ProcessError::FindYaml(FindSingleError::NoneFound)) = yaml_file_name
     {
       (PathBuf::from("layout.yml"), model::Layout {
-        page: (1200., 1800.),
+        page: (1000., 1000.),
         elements: vec![],
       })
     } else {

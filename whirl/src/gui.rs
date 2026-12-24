@@ -780,7 +780,7 @@ impl WhirlApp {
                   self.op(ui.ctx(), Operation::AddElement { i: n, element:
                     new_element(page_size, self.canvas.origin, model::Content::Text(vec![model::TextSegment {
                       family: vec![self.font_families[0].clone()],
-                      size: 16.0,
+                      size: 40.0,
                       weight: model::Weight::Regular,
                       italic: false,
                       tracking: 0.0,
