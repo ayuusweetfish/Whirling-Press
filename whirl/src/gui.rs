@@ -1359,6 +1359,11 @@ impl WhirlApp {
       changed_tex |= a; change_ended |= b;
       let (a, b) = size_limit_editor(ui, &mut el.height);
       changed_tex |= a; change_ended |= b;
+      if el.width.is_none() || el.height.is_none() {
+        if let model::Content::Image { fit, .. } = &mut el.content {
+          *fit = Default::default();
+        }
+      }
     });
     ui.end_row();
     use egui::TextBuffer;
@@ -1485,26 +1490,28 @@ impl WhirlApp {
         let (a, b) = show_autocomplete(ui, edit_output, src, text_sel_range, range, csv_fields, &asset_files);
         changed_tex |= a; change_ended |= b;
         ui.end_row();
-        ui.label(f!("attr-image-fit"));
-        let fits_and_names = [
-          (model::ImageFit::Contain, f!("attr-image-fit-contain")),
-          (model::ImageFit::Cover, f!("attr-image-fit-cover")),
-          (model::ImageFit::Stretch, f!("attr-image-fit-stretch")),
-        ];
-        ComboBox::from_id_salt("fit")
-          .width(150.0)
-          .selected_text(fits_and_names.iter()
-            .find(|(a, _)| *a == *fit)
-            .map(|(_, name)| name.clone()).unwrap())
-          .show_ui(ui, |ui| {
-            for (value, name) in fits_and_names {
-              if ui.selectable_value(fit, value, name).clicked() {
-                changed_tex = true;
-                change_ended = true;
+        if el.width.is_some() && el.height.is_some() {
+          ui.label(f!("attr-image-fit"));
+          let fits_and_names = [
+            (model::ImageFit::Contain, f!("attr-image-fit-contain")),
+            (model::ImageFit::Cover, f!("attr-image-fit-cover")),
+            (model::ImageFit::Stretch, f!("attr-image-fit-stretch")),
+          ];
+          ComboBox::from_id_salt("fit")
+            .width(150.0)
+            .selected_text(fits_and_names.iter()
+              .find(|(a, _)| *a == *fit)
+              .map(|(_, name)| name.clone()).unwrap())
+            .show_ui(ui, |ui| {
+              for (value, name) in fits_and_names {
+                if ui.selectable_value(fit, value, name).clicked() {
+                  changed_tex = true;
+                  change_ended = true;
+                }
               }
-            }
-          });
-        ui.end_row();
+            });
+          ui.end_row();
+        }
       },
       model::Content::Text(segments) => {
         let n = segments.len();

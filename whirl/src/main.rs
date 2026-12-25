@@ -121,30 +121,24 @@ impl model::Element {
     // Content
     let content = match &self.content {
       model::Content::Image { src, fit } => {
-        let is_anchored_cover = *fit == model::ImageFit::Cover &&
-          self.width.is_some() && self.height.is_some();
+        let is_layout_size_2d = self.width.is_some() && self.height.is_some();
+        let is_anchored_cover = is_layout_size_2d && *fit == model::ImageFit::Cover;
         let fit_arg = match fit {
           model::ImageFit::Contain => None,
           model::ImageFit::Cover => Some("cover"),
           model::ImageFit::Stretch => Some("stretch"),
         };
-        let fill_args = if is_anchored_cover {
-          String::new()
-        } else if let Some(fit_arg) = fit_arg {
-          let mut image_args = Vec::new();
-          if self.width.is_some() {
-            image_args.push("width: 100%".to_string());
-          }
-          if self.height.is_some() {
-            image_args.push("height: 100%".to_string());
-          }
-          if args.is_empty() {
-            // If width and height are both unset, fitting the image is meaningless
-            "".to_string()
+        let fill_args = if is_layout_size_2d {
+          if !is_anchored_cover && let Some(fit_arg) = fit_arg {
+            format!(", width: 100%, height: 100%, fit: \"{}\"", fit_arg)
           } else {
-            image_args.push(format!("fit: \"{}\"", fit_arg));
-            format!(", {}", image_args.join(", "))
+            "".to_string()
           }
+        } else if self.width.is_some() {
+          // Scale proportionally to one-dimensional limit; fit is ignored
+          ", width: 100%".to_string()
+        } else if self.height.is_some() {
+          ", height: 100%".to_string()
         } else {
           "".to_string()
         };
