@@ -26,7 +26,7 @@ const UNDO_LIMIT: usize = 10000;
 struct WhirlApp {
   root_path: Option<std::path::PathBuf>,
   attr_panel_expanded: bool,
-  status_msg: Option<(bool, std::time::Instant, String)>,
+  status_msg: Option<(bool, f64, String)>,
   yml_file_name: Option<std::path::PathBuf>,
   layout: Option<model::Layout>,
   font_families: Vec<String>,
@@ -498,7 +498,7 @@ impl WhirlApp {
         self.status_msg = None;
       }
       Err(e) => {
-        self.status_msg = Some((true, std::time::Instant::now(), e.message().replace(&['\r', '\n'], " ")));
+        self.status_msg = Some((true, ctx.input(|i| i.time), e.message().replace(&['\r', '\n'], " ")));
       }
     }
   }
@@ -613,7 +613,7 @@ impl WhirlApp {
           }
         }
         Err(e) => {
-          self.status_msg = Some((true, std::time::Instant::now(), e.message().replace(&['\r', '\n'], " ")));
+          self.status_msg = Some((true, ui.input(|i| i.time), e.message().replace(&['\r', '\n'], " ")));
         }
       }
     }
@@ -1813,7 +1813,7 @@ impl WhirlApp {
     changed
   }
 
-  fn export<P: AsRef<std::path::Path>>(&mut self, path: P, format: crate::ArgsFormat) {
+  fn export<P: AsRef<std::path::Path>>(&mut self, path: P, format: crate::ArgsFormat, timestamp: f64) {
     let path = path.as_ref();
     match crate::process_and_write(
       self.root_path.as_ref().unwrap(),
@@ -1822,11 +1822,11 @@ impl WhirlApp {
       format,
       true,
     ) {
-      Ok(_) => self.status_msg = Some((false, std::time::Instant::now(), f!("status-exported", path => path.to_string_lossy()))),
+      Ok(_) => self.status_msg = Some((false, timestamp, f!("status-exported", path => path.to_string_lossy()))),
       Err(crate::ProcessError::Expr(index, crate::ExprError::NonexistentField(start, end, name))) => {
         self.sel_element = Some(index);
         self.sel_element_scroll = true;
-        self.status_msg = Some((true, std::time::Instant::now(), f!("status-nonexistent-field", name => name.replace(&['\r', '\n'], " "))));
+        self.status_msg = Some((true, timestamp, f!("status-nonexistent-field", name => name.replace(&['\r', '\n'], " "))));
         self.text_sel_range = Some((start, end));
       },
       Err(crate::ProcessError::Render(location, msg)) => {
@@ -1835,9 +1835,9 @@ impl WhirlApp {
           self.sel_element_scroll = true;
         }
         let msg = msg.replace(&['\r', '\n'], " ");
-        self.status_msg = Some((true, std::time::Instant::now(), location.describe(&msg)));
+        self.status_msg = Some((true, timestamp, location.describe(&msg)));
       },
-      Err(e) => self.status_msg = Some((true, std::time::Instant::now(), format!("{}", e.message()))),
+      Err(e) => self.status_msg = Some((true, timestamp, format!("{}", e.message()))),
     }
   }
 }
@@ -1935,12 +1935,12 @@ impl eframe::App for WhirlApp {
                 ui.separator();
                 if ui.add(egui::Button::new(format!("📂 {}", f!("menu-show-content-folder")))).clicked() {
                   if let Err(e) = opener::open(&self.root_path.as_ref().unwrap()) {
-                    self.status_msg = Some((true, std::time::Instant::now(), f!("status-open-error", message => format!("{}", e))));
+                    self.status_msg = Some((true, ui.input(|i| i.time), f!("status-open-error", message => format!("{}", e))));
                   }
                 }
                 if ui.add(egui::Button::new(format!("📂 {}", f!("menu-show-spreadsheet")))).clicked() {
                   if let Err(e) = opener::reveal(&self.root_path.as_ref().unwrap().join(self.csv_file_name.as_ref().unwrap())) {
-                    self.status_msg = Some((true, std::time::Instant::now(), f!("status-open-error", message => format!("{}", e))));
+                    self.status_msg = Some((true, ui.input(|i| i.time), f!("status-open-error", message => format!("{}", e))));
                   }
                 }
                 ui.separator();
@@ -1953,19 +1953,19 @@ impl eframe::App for WhirlApp {
                   ui.spacing_mut().button_padding = (2., 3.).into();
                   if ui.add(egui::Button::new(f!("menu-export-pdf-seq"))).clicked() {
                     if let Some(path) = rfd::FileDialog::new().pick_folder() {
-                      self.export(&path, crate::ArgsFormat::PdfSeq);
+                      self.export(&path, crate::ArgsFormat::PdfSeq, ui.input(|i| i.time));
                     }
                     egui::Popup::close_id(ui.ctx(), popup_id);
                   }
                   if ui.add(egui::Button::new(f!("menu-export-png-seq"))).clicked() {
                     if let Some(path) = rfd::FileDialog::new().pick_folder() {
-                      self.export(&path, crate::ArgsFormat::PngSeq);
+                      self.export(&path, crate::ArgsFormat::PngSeq, ui.input(|i| i.time));
                     }
                     egui::Popup::close_id(ui.ctx(), popup_id);
                   }
                   if ui.add(egui::Button::new(f!("menu-export-typst"))).clicked() {
                     if let Some(path) = rfd::FileDialog::new().add_filter("Typst", &["typ"]).save_file() {
-                      self.export(&path, crate::ArgsFormat::Typst);
+                      self.export(&path, crate::ArgsFormat::Typst, ui.input(|i| i.time));
                     }
                     egui::Popup::close_id(ui.ctx(), popup_id);
                   }
@@ -1986,8 +1986,8 @@ impl eframe::App for WhirlApp {
                   no_lang_directive: true,
                 }).unwrap();
                 match std::fs::write(&yml_path, s) {
-                  Ok(_) => self.status_msg = Some((false, std::time::Instant::now(), f!("status-saved", path => yml_file_name.to_string_lossy()))),
-                  Err(e) => self.status_msg = Some((true, std::time::Instant::now(), format!("{}", e))),
+                  Ok(_) => self.status_msg = Some((false, ui.input(|i| i.time), f!("status-saved", path => yml_file_name.to_string_lossy()))),
+                  Err(e) => self.status_msg = Some((true, ui.input(|i| i.time), format!("{}", e))),
                 }
                 self.saved_at_undo = self.undo_stack.len();
               }
@@ -1996,7 +1996,7 @@ impl eframe::App for WhirlApp {
                   .add_filter("PDF", &["pdf"])
                   .save_file()
                 {
-                  self.export(&path, crate::ArgsFormat::Pdf);
+                  self.export(&path, crate::ArgsFormat::Pdf, ui.input(|i| i.time));
                 }
               }
               // Status message
@@ -2131,7 +2131,7 @@ impl eframe::App for WhirlApp {
       self.ui_landing(ui);
     }
     if let Some((_, t, _)) = self.status_msg
-      && t.elapsed() > std::time::Duration::from_secs(5)
+      && ui.input(|i| i.time) - t > 5.0
     {
       self.status_msg = None;
     }
