@@ -1,6 +1,6 @@
 # [en] Whirling Press · 飞旋印刷机
 
-**_Whirling Press_** is a versatile VDP (variable data printing) tool. It generates a batch of specialized pages from a layout template and a spreadsheet, one page per row, with textual content, colours, and images customized according to the row’s cells. Possible use cases include shipping labels, tickets, name tags, playing cards, etc.
+**_Whirling Press_** is a versatile VDP (variable data printing) tool. It produces a batch of specialized electronic document pages from a layout template and a spreadsheet, one page per row, with textual content, colours, and images filled in according to the row’s cells. Possible use cases include shipping labels, tickets, name tags, playing cards, etc.
 
 It includes a graphical template editor with straightforward operation (drag positioning, undo/redo, column name autocomplete, etc.) and supports exporting to PDF or PNG. Experienced users may also find the command-line interface and the Typst source export functionality useful.
 
@@ -16,7 +16,7 @@ The sample label is derived from work by [@SuAn](https://weibo.com/u/7630591892)
 
 # [zh] 飞旋印刷机 · Whirling Press
 
-**飞旋印刷机**是一款灵活的可变数据印刷（VDP）工具。它根据一份布局模板和数据表格生成一批定制页面，每行对应一页，文本内容、颜色与图像均按照该行的单元格内容定制。适用场景包括货运标签、票券、姓名标签、卡牌等。
+**飞旋印刷机**是一款灵活的个性化印刷（VDP）工具。它根据一份布局模板和一份数据表格，产生一批定制的电子文档页面，每行对应一页，文本内容、颜色与图像均按照该行的单元格内容填充。适用场景包括货运标签、票券、姓名标签、卡牌等。
 
 程序内含一个图形化模板编辑器，操作简便（含拖动定位、撤销/重做、列名自动补全等功能），支持导出为 PDF 或 PNG。经验丰富的用户也可以利用命令行界面和 Typst 源码导出功能。
 
