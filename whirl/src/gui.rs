@@ -2122,6 +2122,7 @@ impl eframe::App for WhirlApp {
             self.undo_start_state = Default::default();
             self.elements_uid.clear();
             self.elements_seq = 0;
+            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Title("Whirling Press".to_string()));
           }
         }
       });
