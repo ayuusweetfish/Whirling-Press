@@ -10,7 +10,13 @@ To build the program, run `cargo build --release` in the `whirl` subdirectory. R
 
 The program source is distributed under the Mozilla Public License, version 2.0 (MPL-2.0). Refer to the [`COPYING`](COPYING) file for the full license text.
 
-The sample label is derived from work by [@SuAn](https://weibo.com/u/7630591892) and redistributed under the Creative Commons Attribution-NonCommercial-NoDerivative ([CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en)) license. Remaining assets and documentation are redistributed under the Attribution-ShareAlike variant ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en)). Refer to the website links for the license’s introduction and text.
+The sample labels are derived from work by [@SuAn](https://weibo.com/u/7630591892) and redistributed under the Creative Commons Attribution-NonCommercial-NoDerivative ([CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.en)) license. Remaining assets and documentation are redistributed under the Attribution-ShareAlike variant ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en)). Refer to the website links for the license’s introduction and text.
+
+Fonts follow their original creators’ licenses:
+- Instrument Sans: SIL Open Font License Version 1.1; (C) Rodrigo Fuenzalida, Jordan Egstad 
+- Noto: SIL Open Font License Version 1.1; (C) The Noto Project Authors
+- Droid: Apache License, Version 2.0; (C) Steve Matteson
+- Zhaohua Typewriter (朝華打字機): Free commercial permit (C) 特里王
 
 ---
 
@@ -27,3 +33,9 @@ The sample label is derived from work by [@SuAn](https://weibo.com/u/7630591892)
 程序源码按照 Mozilla 公共许可证 2.0 版（MPL-2.0）分发，许可证文本见 [`COPYING`](COPYING) 文件。
 
 示例标签基于 [@SuAn](https://weibo.com/u/7630591892) 的作品修改，按照 Creative Commons 署名—非商业性使用—禁止演绎（[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans)）许可证分发。其余资产及文档按照署名—相同方式共享（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans)）许可证分发。许可证简介及文本见于对应的网站链接。
+
+字体均依照原始作者的许可：
+- Instrument Sans：SIL Open Font License Version 1.1; (C) Rodrigo Fuenzalida, Jordan Egstad 
+- Noto：SIL Open Font License Version 1.1; (C) The Noto Project Authors
+- Droid：Apache License, Version 2.0; (C) Steve Matteson
+- 朝華打字機：免费商用授权 (C) 特里王

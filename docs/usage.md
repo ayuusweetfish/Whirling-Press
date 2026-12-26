@@ -10,6 +10,8 @@
 
 2. 将需要的数据以 CSV 格式储存或导出。常见数据表格软件均可保存此格式，在“另存为”界面中选择“CSV”（或称“逗号分隔”）格式即可。针对 Microsoft Excel，应选择“UTF-8 编码的 CSV”。将 CSV 文件置于项目文件夹内。
 
+  - 案例中使用的数据表格见[此处](../samples/name_tag/name tags.csv)，包含的数据列名称为 `first name`、`last name`、`职务`、`头像`、`名字颜色`。
+
 3. 启动**飞旋印刷机**，在界面上点击“打开文件夹”，选择项目文件夹。
 
 ![操作界面示意图](0.png)
@@ -30,7 +32,7 @@
 
 ### 图像
 
-1. 将文件 [b1.png](../sample_label/b1.png)、[b2.png](../sample_label/b2.png)、……、[b5.png](../sample_label/b5.png) 置于项目文件夹内。
+1. 将文件 [b1.png](../samples/name_tag/b1.png)、[b2.png](../samples/name_tag/b2.png)、……、[b5.png](../samples/name_tag/b5.png) 置于项目文件夹内。
 
 2. 在右侧“元素列表”面板中点击“+”按钮，点击“图像”。
 
